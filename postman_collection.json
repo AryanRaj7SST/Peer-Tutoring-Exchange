@@ -1,0 +1,243 @@
+{
+  "info": {
+    "name": "Peer Tutoring Exchange - Lab 02",
+    "description": "Requests for TutorProfile (/api/profiles) and TutoringOffer (/api/listings).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "profileId", "value": "1" },
+    { "key": "otherProfileId", "value": "2" },
+    { "key": "listingId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Tutor Profiles",
+      "item": [
+        {
+          "name": "Create Profile (Asha Rao)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"asha@example.test\",\n  \"bio\": \"Teaches Java to beginners\",\n  \"subjectTags\": [\"java\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Duplicate Email (Expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duplicate Tutor\",\n  \"email\": \"ASHA@example.test\",\n  \"bio\": \"Duplicate email test\",\n  \"subjectTags\": [\"java\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Invalid Profile (Expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"   \",\n  \"email\": \"not-an-email\",\n  \"bio\": \"Bio\",\n  \"subjectTags\": [\"java\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "List All Profiles",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles"
+          }
+        },
+        {
+          "name": "Get Profile By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}"
+          }
+        },
+        {
+          "name": "Get Missing Profile (Expect 404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles/9999"
+          }
+        },
+        {
+          "name": "Replace Profile (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"asha@example.test\",\n  \"bio\": \"Teaches Java and collections to beginners\",\n  \"subjectTags\": [\"java\", \"collections\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "Patch Profile (One Field + Explicit Null)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Teaches Java to first-year students\",\n  \"name\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "Search Profiles By Tag (Mixed Case)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles/search?tag=JAVA"
+          }
+        },
+        {
+          "name": "Search Profiles (No Match)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles/search?tag=python"
+          }
+        },
+        {
+          "name": "Search Profiles (No Tag Param)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles/search"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tutoring Listings",
+      "item": [
+        {
+          "name": "Create Listing (Java collections practice)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java collections practice\",\n  \"description\": \"Beginner exercises on lists and maps\",\n  \"topicTags\": [\"collections\"],\n  \"ownerId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Listing With Unknown Owner (Expect 404)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Orphan listing\",\n  \"description\": \"Should fail\",\n  \"topicTags\": [\"java\"],\n  \"ownerId\": 9999\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Invalid Listing (Expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"description\": \"Desc\",\n  \"topicTags\": [\"collections\"],\n  \"ownerId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "List All Listings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings"
+          }
+        },
+        {
+          "name": "Get Listing By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/{{listingId}}"
+          }
+        },
+        {
+          "name": "Get Missing Listing (Expect 404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/9999"
+          }
+        },
+        {
+          "name": "Replace Listing (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings/{{listingId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java lists and maps\",\n  \"description\": \"Guided exercises on ArrayList and HashMap\",\n  \"topicTags\": [\"collections\", \"maps\"],\n  \"ownerId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Patch Listing (One Field + Explicit Null)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings/{{listingId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java collections lab prep\",\n  \"description\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "Search Listings By Tag (Mixed Case)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/search?tag=CoLLeCtIoNs"
+          }
+        },
+        {
+          "name": "Search Listings (No Match)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/search?tag=streams"
+          }
+        },
+        {
+          "name": "Search Listings (No Tag Param)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/search"
+          }
+        },
+        {
+          "name": "Find Listings By Owner (Existing)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/by-owner/{{profileId}}"
+          }
+        },
+        {
+          "name": "Find Listings By Owner (Unknown, Expect 404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/by-owner/9999"
+          }
+        }
+      ]
+    }
+  ]
+}
